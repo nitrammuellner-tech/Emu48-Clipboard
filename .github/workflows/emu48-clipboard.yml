@@ -220,6 +220,12 @@ jobs:
           replace_once('app/src/main/AndroidManifest.xml',
               b'android:label="@string/app_name"',
               b'android:label="Emu48 Clipboard"')
+          replace_once('app/build.gradle',
+              b'compileSdkVersion 37', b'compileSdkVersion 36')
+          replace_once('app/build.gradle',
+              b'targetSdk 37', b'targetSdk 36')
+          replace_once('app/build.gradle',
+              b"buildToolsVersion '36.1.0'", b"buildToolsVersion '36.0.0'") 
           # Preserve the Java namespace and JNI class names. Adjust any
           # hardcoded FileProvider authorities to match the new application ID.
           for p in Path('app/src/main/java').rglob('*.java'):
@@ -234,8 +240,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=3 --install "platforms;android-37" "build-tools;36.1.0" "ndk;29.0.14206865" "cmake;3.22.1"
-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --channel=3 --install "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
       - name: Build signed debug APK
         working-directory: emu48
         shell: bash
@@ -254,7 +259,7 @@ jobs:
             printf 'Expected one universal APK, found %s\n' "${#apks[@]}"
             exit 1
           fi
-          tools_dir="$ANDROID_HOME/build-tools/36.1.0"
+          tools_dir="$ANDROID_HOME/build-tools/36.0.0"
           "$tools_dir/apksigner" verify --verbose "${apks[0]}"
           "$tools_dir/aapt" dump badging "${apks[0]}" | tee /tmp/emu48-badging.txt
           grep -F "package: name='org.emulator.forty.eight.clipboard'" /tmp/emu48-badging.txt
